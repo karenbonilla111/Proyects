@@ -1,0 +1,316 @@
+{% extends 'encuesta/base.html' %}
+{% load static %}
+{%block footer%} {% endblock %}
+{% block title %}Encuesta{% endblock %}
+
+{% block content %}
+<link href="{% static 'css/encuesta.css' %}" rel="stylesheet">
+
+<div class="container my-2">
+    <div class="card shadow-lg border-0">
+        <div class="card-header text-white text-center py-3" style="background-color: rgba(0, 102, 154, 1);">
+            <h3 class="mb-0">Encuesta Clima Laboral</h3>
+            <p class="mb-0 mt-2">Por favor, responde cada pregunta seleccionando la opción que mejor refleje tu experiencia</p>
+        </div>
+
+        {% if error_message %}
+        <div class="alert alert-danger alert-dismissible fade show m-3" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> {{ error_message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+        
+        <div class="card-body p-0">
+            <form method="post" id="encuestaForm">
+                {% csrf_token %}
+                <input type="hidden" name="encuestado_id" value="{{ encuestado.id }}">
+                
+                <!-- Indicador de progreso fijo -->
+                <div class="progress-container sticky-top bg-light p-3 border-bottom" style="z-index: 1030; top: 0;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">Progreso: <span id="progress-count">0</span>/{{ preguntas|length }}</span>
+                        <span class="text-warning fw-bold" id="required-message">* Todas las preguntas son obligatorias</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div id="progress-bar" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <!-- Contenedor de tabla con scroll -->
+                <div class="table-container" style="height: 65vh; overflow-y: auto; position: relative;">
+                    <table class="table table-hover mb-0" id="preguntas-table">
+                        <thead>
+                            <tr>
+                                <th width="28%">Pregunta</th>
+                                <th width="9%" class="text-center">Casi siempre</th>
+                                <th width="9%" class="text-center">Frecuentemente</th>
+                                <th width="9%" class="text-center">A veces</th>
+                                <th width="9%" class="text-center">Pocas veces</th>
+                                <th width="9%" class="text-center">Casi nunca</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pregunta in preguntas %}
+                            <tr class="pregunta-row" data-categoria="{{ pregunta.CATEGORIA.NOMBRE|slugify }}" data-dimension="{{ pregunta.DIMENSION.NOMBRE|slugify }}">
+                                <td class="pregunta-text">{{ pregunta.TEXTO }}</td>
+                                {% for nivel in niveles %}
+                                <td class="text-center opcion-cell">
+                                    <div class="form-check form-check-inline m-0 d-block">
+                                        <input class="form-check-input opcion-radio" type="radio" 
+                                               name="pregunta_{{ pregunta.id }}" value="{{ nivel }}" 
+                                               id="preg{{ pregunta.id }}_{{ forloop.counter }}"
+                                               data-pregunta-id="{{ pregunta.id }}" required>
+                                        <label class="form-check-label small" for="preg{{ pregunta.id }}_{{ forloop.counter }}">
+                                            {{ nivel }}
+                                        </label>
+                                    </div>
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="card-footer bg-light py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <button type="button" class="button-ENCMNR" id="show-unanswered">
+                                <i class="bi bi-exclamation-circle"></i> Mostrar no respondidas
+                            </button>
+                        </div>
+                        <button type="submit" class="button-Enviar" id="submit-btn">
+                            <i class="bi bi-check-circle"></i> Enviar Respuestas
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Actualizar progreso
+        function updateProgress() {
+            const totalQuestions = document.querySelectorAll('.pregunta-row').length;
+            const answeredQuestions = document.querySelectorAll('.opcion-radio:checked').length;
+            const progressPercentage = (answeredQuestions / totalQuestions) * 100;
+            
+            document.getElementById('progress-count').textContent = answeredQuestions;
+            document.getElementById('progress-bar').style.width = `${progressPercentage}%`;
+            
+            // Actualizar mensaje de progreso
+            const requiredMessage = document.getElementById('required-message');
+            if (answeredQuestions === totalQuestions) {
+                requiredMessage.innerHTML = '<i class="bi bi-check-circle"></i> ¡Todas las preguntas respondidas!';
+                requiredMessage.className = 'text-success fw-bold';
+                document.getElementById('submit-btn').disabled = false;
+            } else {
+                requiredMessage.innerHTML = '* Todas las preguntas son obligatorias';
+                requiredMessage.className = 'text-warning fw-bold';
+                document.getElementById('submit-btn').disabled = true;
+            }
+            
+            // Marcar filas respondidas y no respondidas
+            document.querySelectorAll('.pregunta-row').forEach(row => {
+                const radios = row.querySelectorAll('.opcion-radio');
+                const answered = Array.from(radios).some(radio => radio.checked);
+                row.classList.toggle('answered', answered);
+                row.classList.toggle('unanswered', !answered);
+            });
+        }
+        
+        // Inicializar progreso
+        updateProgress();
+        
+        // Escuchar cambios en los radios
+        document.querySelectorAll('.opcion-radio').forEach(radio => {
+            radio.addEventListener('change', updateProgress);
+        });
+        
+        // Mostrar preguntas no respondidas
+        document.getElementById('show-unanswered').addEventListener('click', function() {
+            const btn = this;
+            const showingUnanswered = btn.classList.contains('btn-warning');
+            
+            if (showingUnanswered) {
+                // Mostrar todas las preguntas
+                document.querySelectorAll('.pregunta-row').forEach(row => {
+                    row.classList.remove('hidden');
+                });
+                btn.classList.remove('btn-warning');
+                btn.classList.add('btn-outline-warning');
+                btn.innerHTML = '<i class="bi bi-exclamation-circle"></i> Mostrar no respondidas';
+            } else {
+                // Mostrar solo preguntas no respondidas
+                document.querySelectorAll('.pregunta-row').forEach(row => {
+                    const radios = row.querySelectorAll('.opcion-radio');
+                    const answered = Array.from(radios).some(radio => radio.checked);
+                    row.classList.toggle('hidden', answered);
+                });
+                btn.classList.remove('btn-outline-warning');
+                btn.classList.add('btn-warning');
+                btn.innerHTML = '<i class="bi bi-eye"></i> Mostrar todas';
+            }
+            updateProgress();
+        });
+        
+        // Validación antes de enviar
+        document.getElementById('encuestaForm').addEventListener('submit', function(e) {
+            const totalQuestions = document.querySelectorAll('.pregunta-row').length;
+            const answeredQuestions = document.querySelectorAll('.opcion-radio:checked').length;
+            
+            if (answeredQuestions < totalQuestions) {
+                e.preventDefault();
+                
+                // Mostrar alerta con cantidad de preguntas faltantes
+                const unansweredCount = totalQuestions - answeredQuestions;
+                const errorMessage = `¡Faltan ${unansweredCount} pregunta(s) por responder! Por favor, completa todas las preguntas antes de enviar el formulario.`;
+                
+                // Mostrar alerta Bootstrap si está disponible, sino alerta nativa
+                if (typeof bootstrap !== 'undefined') {
+                    // Crear alerta Bootstrap
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-danger alert-dismissible fade show m-3';
+                    alertDiv.innerHTML = `
+                        <i class="bi bi-exclamation-triangle"></i> ${errorMessage}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    `;
+                    document.querySelector('.card-body').insertBefore(alertDiv, document.querySelector('.table-container'));
+                    
+                    // Auto-eliminar después de 5 segundos
+                    setTimeout(() => {
+                        if (alertDiv.parentNode) {
+                            alertDiv.parentNode.removeChild(alertDiv);
+                        }
+                    }, 5000);
+                } else {
+                    alert(errorMessage);
+                }
+                
+                // Resaltar preguntas no respondidas
+                document.querySelectorAll('.pregunta-row').forEach(row => {
+                    const radios = row.querySelectorAll('.opcion-radio');
+                    const answered = Array.from(radios).some(radio => radio.checked);
+                    if (!answered) {
+                        row.classList.add('unanswered');
+                        // Scroll a la primera pregunta no respondida
+                        const firstUnanswered = document.querySelector('.pregunta-row.unanswered');
+                        if (firstUnanswered) {
+                            firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    }
+                });
+                
+                return false;
+            } else {
+                // Todas las preguntas respondidas - mostrar loading
+                const submitBtn = document.getElementById('submit-btn');
+                submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Guardando...';
+                submitBtn.disabled = true;
+                
+                // El formulario se enviará normalmente
+                return true;
+            }
+        });
+        
+        // Validación en tiempo real para habilitar/deshabilitar el botón de enviar
+        function validateForm() {
+            const totalQuestions = document.querySelectorAll('.pregunta-row').length;
+            const answeredQuestions = document.querySelectorAll('.opcion-radio:checked').length;
+            const submitBtn = document.getElementById('submit-btn');
+            
+            submitBtn.disabled = (answeredQuestions < totalQuestions);
+        }
+        
+        // Asegurar que las columnas fijas tengan la misma altura
+        function adjustStickyColumns() {
+            const tableContainer = document.querySelector('.table-container');
+            const thead = document.querySelector('thead');
+            
+            if (tableContainer && thead) {
+                const containerHeight = tableContainer.clientHeight;
+                const scrollHeight = tableContainer.scrollHeight;
+                
+                if (scrollHeight > containerHeight) {
+                    thead.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
+                } else {
+                    thead.style.boxShadow = 'none';
+                }
+            }
+        }
+        
+        // Ajustar columnas al cargar y redimensionar
+        window.addEventListener('load', adjustStickyColumns);
+        window.addEventListener('resize', adjustStickyColumns);
+        document.querySelector('.table-container').addEventListener('scroll', adjustStickyColumns);
+        
+        // Resetear botón si hay error del servidor
+        window.addEventListener('load', function() {
+            const submitBtn = document.getElementById('submit-btn');
+            const errorMessage = document.querySelector('.alert-danger');
+            
+            if (errorMessage && submitBtn) {
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Enviar Respuestas';
+                submitBtn.disabled = false;
+            }
+        });
+        
+        // Inicializar validación del formulario
+        validateForm();
+        
+        // Función adicional para mejorar la experiencia de usuario
+        function enhanceUserExperience() {
+            // Agregar tooltips a los botones
+            const showUnansweredBtn = document.getElementById('show-unanswered');
+            const submitBtn = document.getElementById('submit-btn');
+            
+            if (showUnansweredBtn) {
+                showUnansweredBtn.title = 'Click para mostrar/ocultar preguntas no respondidas';
+            }
+            
+            if (submitBtn) {
+                submitBtn.title = 'Enviar respuestas cuando todas las preguntas estén completas';
+            }
+            
+            // Mejorar accesibilidad de los radios
+            document.querySelectorAll('.opcion-radio').forEach(radio => {
+                radio.addEventListener('focus', function() {
+                    this.parentElement.parentElement.parentElement.style.backgroundColor = '#e3f2fd';
+                });
+                
+                radio.addEventListener('blur', function() {
+                    this.parentElement.parentElement.parentElement.style.backgroundColor = '';
+                });
+            });
+            
+            // Agregar atajos de teclado
+            document.addEventListener('keydown', function(e) {
+                // Ctrl + Enter para enviar el formulario
+                if (e.ctrlKey && e.key === 'Enter') {
+                    const submitBtn = document.getElementById('submit-btn');
+                    if (!submitBtn.disabled) {
+                        submitBtn.click();
+                    }
+                }
+                
+                // Espacio para seleccionar radio buttons cuando están enfocados
+                if (e.key === ' ' && e.target.classList.contains('opcion-radio')) {
+                    e.preventDefault();
+                    e.target.checked = !e.target.checked;
+                    updateProgress();
+                }
+            });
+        }
+        
+        // Inicializar mejoras de experiencia de usuario
+        enhanceUserExperience();
+    });
+</script>
+
+{% endblock %}

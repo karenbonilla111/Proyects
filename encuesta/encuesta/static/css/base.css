@@ -1,0 +1,381 @@
+:root {
+    --cei-azul-primario: rgb(0, 102, 154);
+    --cei-verde-acento: rgb(139, 197, 63);
+    --cei-azul-hover: rgba(0, 102, 154, 0.1);
+    --cei-verde-hover: rgba(139, 197, 63, 0.1);
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font: 95%/1.5em "Open Sans", sans-serif;
+    background-color: #f4f4f4;
+    background-size: cover;
+    background-position: center;
+    /* Removido display: flex que causaba problemas con el footer */
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.content_index_base{
+  min-height: calc(100vh - 70px - 82.19px);
+  background-image: url('/static/images/bg.webp');
+  background-size: cover;         /* Cubre toda la pantalla sin distorsionar */
+  background-position: center;    /* Centra la imagen */
+  background-repeat: no-repeat;   /* No repite la imagen */
+  background-attachment: fixed;   /* La imagen queda fija al hacer scroll */
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f5f5;
+    overflow-x: hidden;
+}
+
+li a span {
+  margin-right: 20px;
+}
+
+/* Navbar */
+.navbar {
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 70px;
+    background: var(--cei-azul-primario);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+}
+.menu-toggle {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 10px;
+    margin-right: 15px;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+}
+.menu-toggle:hover {
+    background-color: rgba(255,255,255,0.1);
+}
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: white;
+    flex: 1;
+}
+.navbar-brand img {
+    height: 45px;
+    width: auto;
+    margin-right: 15px;
+}
+.navbar-title {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+h1 {
+  font-size: 2.5rem;
+  color: var(--cei-azul-primario);
+  text-align: center;
+}
+
+.user-info {
+    background: var(--cei-verde-acento);
+    padding: 8px 12px;
+    border-radius: 5px;
+    color: white;
+    font-weight: 600 !important;
+    margin-left: 15px;
+}
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    top: 70px;
+    left: 0;
+    width: 400px;
+    height: calc(100vh - 70px);
+    background: white;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    transform: translateX(-400px);
+    transition: transform 0.3s ease;
+    z-index: 999;
+    overflow-y: auto;
+}
+.sidebar.active {
+    transform: translateX(0);
+}
+.sidebar-header {
+    padding: 20px;
+    text-align: center;
+    opacity: 0.9;
+}
+
+.sidebar-header .text-green {
+    color: var(--cei-verde-acento);
+}
+
+.sidebar-menu {
+    padding: 20px 0;
+}
+.sidebar-menu ul {
+    list-style: none;
+}
+.sidebar-menu li {
+    margin-bottom: 5px;
+}
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    padding: 15px 25px;
+    color: #333;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+}
+.sidebar-menu a:hover,
+.sidebar-menu a.active {
+    background-color: #f8f9fa;
+    border-left-color: #7CB342;
+    color: #7CB342;
+}
+.sidebar-menu .icon {
+    margin-right: 15px;
+    font-size: 18px;
+    width: 20px;
+    text-align: center;
+}
+/* Main Content */
+/* .main-content {
+    margin-top: 70px;
+    padding: 30px;
+    transition: margin-left 0.3s ease;
+} */
+
+.main-content {
+    margin-left: 400px;
+}
+
+.content {
+  min-height: calc(100vh - 70px - 82.19px);
+}
+
+/* Content Area */
+.content-wrapper {
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    min-height: 500px;
+}
+/* Overlay for mobile */
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 998;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+.sidebar-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+/* Responsive */
+@media (max-width: 768px) {
+    .navbar-title {
+        font-size: 20px;
+    }
+    
+    .main-content {
+        padding: 20px 15px;
+    }
+}
+/* Django Messages */
+.messages {
+    margin-bottom: 20px;
+}
+.alert {
+    padding: 12px 20px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+.alert-error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+.alert-warning {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+.alert-info {
+    background-color: #cce7ff;
+    color: #004085;
+    border: 1px solid #b3d7ff;
+}
+
+  /* Estilos para el header */
+  header {
+    background-color: rgba(0, 102, 154);;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 100;
+  }
+  
+  /* Estilos para la lista de navegación */
+  .ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+  }
+  
+  .li {
+    margin-right: 20px;
+  }
+  
+  nav ul li a {
+    color: #fff;
+    text-decoration: none;
+  }
+  
+  /* Estilos para el dropdown */
+  .dropdown {
+    position: relative;
+  }
+  
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background-color: #ffffff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    min-width: 160px;
+    z-index: 1;
+    padding: 10px 0;
+  }
+  
+  .dropdown-content a {
+    color: #333;
+    padding: 10px 15px;
+    text-decoration: none;
+    display: block;
+    transition: background-color 0.3s ease;
+  }
+  
+  .dropdown-content a:hover {
+    background-color: #f1f1f1;
+    border-radius: 5px;
+  }
+  
+  .dropdown:hover .dropdown-content {
+    display: block;
+  }
+  
+  .logo {
+    display: flex;
+    align-items: center;
+  }
+  
+  .logo img {
+    height: 220px;
+    margin-right: 10px;
+  }
+  
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px; /* Ajusta la separación entre los botones */
+    margin-left: auto; /* Empuja los elementos a la derecha */
+  }
+  
+  /* Estilo para botones */
+  .estilo-boton {
+    padding: 10px 20px;
+    background-color: #e7e7e7;
+    color: black;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  
+  .estilo-boton:hover {
+    background-color: #dddddde5;
+  }
+  
+  .estilo-boton:active {
+    background-color: #ddd;
+  }
+  
+  .footer-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color:rgba(0, 102, 154);;
+    padding: 20px;
+    backdrop-filter: blur(5px);
+    width: 100%; 
+    z-index: 1000;
+    /* Removido margin-top: auto que causaba el comportamiento pegajoso */
+  }
+  
+  .derechos-inferior {
+    color: white;
+  }
+  
+  main {
+    flex: 1;  
+  }
+  
+  /* 
+  @media (max-width: 600px) {
+    body {
+        font-size: 14px;
+    }
+  }
+  
+  Estilos para pantallas medianas (tablets) 
+  @media (min-width: 601px) and (max-width: 1024px) {
+    body {
+        font-size: 16px;
+    }
+  }
+  */
+  /*Estilos para pantallas grandes (escritorio) */
+   @media (min-width: 1025px) {
+    body {
+        font-size: 18px;
+    }
+  }
+  
+ 

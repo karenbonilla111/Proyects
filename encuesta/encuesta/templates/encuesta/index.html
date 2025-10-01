@@ -1,0 +1,528 @@
+{% extends 'encuesta/base.html' %}
+{% load static %}
+{% block footer %}{% endblock %}
+
+{% block title %}Encuesta{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link href="{% static 'css/encuesta.css' %}" rel="stylesheet">
+
+<div class="main-layout">
+<div class="container my-3">
+
+    {% if messages %}
+    <div id="mensaje-exito" class="alert alert-success fixed-top text-center shadow" style="z-index: 1055;">
+        {% for message in messages %}
+            {{ message }}
+        {% endfor %}
+    </div>
+    <script>
+        setTimeout(() => {
+            const mensaje = document.getElementById("mensaje-exito");
+            if (mensaje) mensaje.remove();
+        }, 5000);
+    </script>
+    {% endif %}
+
+    <div class="card shadow-sm p-4">
+        <h2 class="mb-4 text-center">Encuesta Clima Laboral</h2>
+        
+        <h5 class="mb-4">Primero ingrese los siguientes datos para llenar la encuesta</h5>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if errores.tipo_documento %}
+                <div class="text-danger mt-1">{{ errores.tipo_documento }}</div>
+            {% endif %}
+            <div id="datos-paciente" class="mb-4">
+                <label for="documento" class="form-label fw-semibold">Tipo de documento</label>
+                <select id="tipo_documento" name="tipo_documento" required class="form-select">
+                    <option value="" disabled selected>Seleccione tipo de documento</option>
+                    <option value="CC">Cédula de ciudadanía</option>
+                    <option value="CE">Cédula de extranjería</option>
+                    <option value="TI">Tarjeta de identidad</option>
+                    <option value="PA">Pasaporte</option>
+                </select>
+            </div>
+            
+            {% if errores.numero_documento %}
+                <div class="text-danger mt-1">{{ errores.numero_documento }}</div>
+            {% endif %}
+            <div id="datos-usuario" class="mb-4">
+                <label for="documento" class="form-label fw-semibold">Número de documento</label>
+                <input type="text" id="numero_documento" name="numero_documento" required class="form-control">
+            </div>
+
+            {% if errores.nombre_completo %}
+                <div class="text-danger mt-1">{{ errores.nombre_completo }}</div>
+            {% endif %}
+            <div id="datos-usuario" class="mb-4">
+                <label for="nombre-completo" class="form-label fw-semibold">Nombre Completo</label>
+                <input type="text" id="nombre_completo" name="nombre_completo" required class="form-control">
+            </div>
+
+            {% if errores.cargo %}
+                <div class="text-danger mt-1">{{ errores.cargo }}</div>
+            {% endif %}
+            <div id="datos-usuario" class="mb-4">
+                <label for="cargo" class="form-label fw-semibold">Cargo</label>
+                <select id="cargo" name="cargo" required class="form-select" onchange="mostrarOtroCargo()">
+                    <option value="" disabled selected>Seleccione cargo</option>
+                    <option value="ABOGADO JUNIOR">ABOGADO JUNIOR</option>
+                    <option value="ADMINISTRACIÓN SEDE CALI">ADMINISTRACIÓN SEDE CALI</option>
+                    <option value="ADMINISTRACIÓN SEDE EJE CAFETERO">ADMINISTRACIÓN SEDE EJE CAFETERO</option>
+                    <option value="ADMINISTRADOR DE SEDE">ADMINISTRADOR DE SEDE</option>
+                    <option value="ANALISTA COMITÉ DE ETICA">ANALISTA COMITÉ DE ETICA</option>
+                    <option value="ANALISTA CONTABLE">ANALISTA CONTABLE</option>
+                    <option value="ANALISTA DE ACTIVOS FIJOS">ANALISTA DE ACTIVOS FIJOS</option>
+                    <option value="ANALISTA DE COMPRAS">ANALISTA DE COMPRAS</option>
+                    <option value="ANALISTA DE COMPRAS SENIOR">ANALISTA DE COMPRAS SENIOR</option>
+                    <option value="ANALISTA DE COMUNICACIONES Y MARKETING">ANALISTA DE COMUNICACIONES Y MARKETING</option>
+                    <option value="ANALISTA DE CONVENIOS Y CONTRATOS">ANALISTA DE CONVENIOS Y CONTRATOS</option>
+                    <option value="ANALISTA DE DATOS">ANALISTA DE DATOS</option>
+                    <option value="ANALISTA DE FORMACION Y DESARROLLO">ANALISTA DE FORMACION Y DESARROLLO</option>
+                    <option value="ANALISTA DE GESTIÓN DOCUMENTAL">ANALISTA DE GESTIÓN DOCUMENTAL</option>
+                    <option value="ANALISTA DE NOMINA">ANALISTA DE NOMINA</option>
+                    <option value="ANALISTA DE SST Y BIENESTAR">ANALISTA DE SST Y BIENESTAR</option>
+                    <option value="ANALISTA JURÍDICO">ANALISTA JURÍDICO</option>
+                    <option value="APRENDIZ">APRENDIZ</option>
+                    <option value="ASISTENTE ADMINISTRATIVA">ASISTENTE ADMINISTRATIVA</option>
+                    <option value="ASISTENTE DE ADMISIÓN Y REGISTRO">ASISTENTE DE ADMISIÓN Y REGISTRO</option>
+                    <option value="ASISTENTE DE CONTRATACION Y ARCHIVO">ASISTENTE DE CONTRATACION Y ARCHIVO</option>
+                    <option value="ASISTENTE DE EXPERIENCIA DE SERVICIO">ASISTENTE DE EXPERIENCIA DE SERVICIO</option>
+                    <option value="ASISTENTE DE FACTURACIÓN">ASISTENTE DE FACTURACIÓN</option>
+                    <option value="ASISTENTE DE MEDICINA DEL SUEÑO">ASISTENTE DE MEDICINA DEL SUEÑO</option>
+                    <option value="ASISTENTE JURIDICO">ASISTENTE JURIDICO</option>
+                    <option value="ASISTENTE UNIDAD DE NEGOCIO ASISTENCIAL">ASISTENTE UNIDAD DE NEGOCIO ASISTENCIAL</option>
+                    <option value="AUDITOR EN SERVICIOS DE SALUD">AUDITOR EN SERVICIOS DE SALUD</option>
+                    <option value="AUXILIAR ADMINISTRATIVO">AUXILIAR ADMINISTRATIVO</option>
+                    <option value="AUXILIAR ADMINISTRATIVO DE ACTIVOS FIJOS">AUXILIAR ADMINISTRATIVO DE ACTIVOS FIJOS</option>
+                    <option value="AUXILIAR ADMINISTRATIVO DE INGENIERIA BIOMEDICA">AUXILIAR ADMINISTRATIVO DE INGENIERIA BIOMEDICA</option>
+                    <option value="AUXILIAR ADMINISTRATIVO DE INMUNOTERAPIA">AUXILIAR ADMINISTRATIVO DE INMUNOTERAPIA</option>
+                    <option value="AUXILIAR ADMINISTRATIVO MEDICINA DE SUEÑO">AUXILIAR ADMINISTRATIVO MEDICINA DE SUEÑO</option>
+                    <option value="AUXILIAR APOYO DIAGNOSTICO">AUXILIAR APOYO DIAGNOSTICO</option>
+                    <option value="AUXILIAR CONTABLE">AUXILIAR CONTABLE</option>
+                    <option value="AUXILIAR CUENTAS MÉDICAS">AUXILIAR CUENTAS MÉDICAS</option>
+                    <option value="AUXILIAR DE ARCHIVO">AUXILIAR DE ARCHIVO</option>
+                    <option value="AUXILIAR DE COMPRAS">AUXILIAR DE COMPRAS</option>
+                    <option value="AUXILIAR DE ENFERMERÍA">AUXILIAR DE ENFERMERÍA</option>
+                    <option value="AUXILIAR DE ENFERMERÍA APOYO DIAGNOSTICO">AUXILIAR DE ENFERMERÍA APOYO DIAGNOSTICO</option>
+                    <option value="AUXILIAR DE ENFERMERIA CUENTAS DE ALTO COSTO">AUXILIAR DE ENFERMERIA CUENTAS DE ALTO COSTO</option>
+                    <option value="AUXILIAR DE ENFERMERIA INMUNOTERAPIA">AUXILIAR DE ENFERMERIA INMUNOTERAPIA</option>
+                    <option value="AUXILIAR DE EXPERIENCIA AL USUARIO">AUXILIAR DE EXPERIENCIA AL USUARIO</option>
+                    <option value="AUXILIAR DE FACTURACIÓN">AUXILIAR DE FACTURACIÓN</option>
+                    <option value="AUXILIAR DE FARMACIA">AUXILIAR DE FARMACIA</option>
+                    <option value="AUXILIAR DE SEGUIMIENTO DE ADHERENCIA A TRATAMIENTO">AUXILIAR DE SEGUIMIENTO DE ADHERENCIA A TRATAMIENTO</option>
+                    <option value="AUXILIAR DE SERVICIOS GENERALES">AUXILIAR DE SERVICIOS GENERALES</option>
+                    <option value="AUXILIAR DE TESORERÍA">AUXILIAR DE TESORERÍA</option>
+                    <option value="AUXILIAR GESTION HUMANA Y CULTURA">AUXILIAR GESTION HUMANA Y CULTURA</option>
+                    <option value="AUXILIAR LINEA DE FRENTE">AUXILIAR LINEA DE FRENTE</option>
+                    <option value="AUXILIAR SIVIGILA Y PROCESOS DOCUMENTALES">AUXILIAR SIVIGILA Y PROCESOS DOCUMENTALES</option>
+                    <option value="COMMUNITY MANAGER">COMMUNITY MANAGER</option>
+                    <option value="CONDUCTOR">CONDUCTOR</option>
+                    <option value="CONDUCTOR MOTORIZADO">CONDUCTOR MOTORIZADO</option>
+                    <option value="COORDINACIÓN CARTERA Y CUENTAS MÉDICAS">COORDINACIÓN CARTERA Y CUENTAS MÉDICAS</option>
+                    <option value="COORDINACIÓN DE ALERGIAS E INMUNOLOGIA Y PROCEDIMIENTOS MENORES">COORDINACIÓN DE ALERGIAS E INMUNOLOGIA Y PROCEDIMIENTOS MENORES</option>
+                    <option value="COORDINACIÓN DE FACTURACIÓN">COORDINACIÓN DE FACTURACIÓN</option>
+                    <option value="COORDINACION DE MEDICINA DE SUEÑO  PROGRAMAS INTEGRALES">COORDINACION DE MEDICINA DE SUEÑO  PROGRAMAS INTEGRALES</option>
+                    <option value="COORDINACION DE PROGRAMAS INTEGRALES">COORDINACION DE PROGRAMAS INTEGRALES</option>
+                    <option value="COORDINADOR BIOMÉDICO">COORDINADOR BIOMÉDICO</option>
+                    <option value="COORDINADOR CLINICO DE PROGRAMAS PARATI DE ARTROPATIAS AUTOIMUNES">COORDINADOR CLINICO DE PROGRAMAS PARATI DE ARTROPATIAS AUTOIMUNES</option>
+                    <option value="COORDINADOR CONTABLE">COORDINADOR CONTABLE</option>
+                    <option value="COORDINADOR CUENTA DE ALTO COSTO">COORDINADOR CUENTA DE ALTO COSTO</option>
+                    <option value="COORDINADOR DE ABASTECIMIENTO">COORDINADOR DE ABASTECIMIENTO</option>
+                    <option value="COORDINADOR DE AMBIENTE FISICO">COORDINADOR DE AMBIENTE FISICO</option>
+                    <option value="COORDINADOR DE CENTRO ESPECIALIZADO DE APLICACIONES TERAPEUTICAS">COORDINADOR DE CENTRO ESPECIALIZADO DE APLICACIONES TERAPEUTICAS</option>
+                    <option value="COORDINADOR DE COSTOS">COORDINADOR DE COSTOS</option>
+                    <option value="COORDINADOR DE EDUCACION MEDICA Y FORMATIVA">COORDINADOR DE EDUCACION MEDICA Y FORMATIVA</option>
+                    <option value="COORDINADOR DE EXPERIENCIA AL USUARIO">COORDINADOR DE EXPERIENCIA AL USUARIO</option>
+                    <option value="COORDINADOR DE INVESTIGACION">COORDINADOR DE INVESTIGACION</option>
+                    <option value="COORDINADOR DE PRESUPUESTO">COORDINADOR DE PRESUPUESTO</option>
+                    <option value="COORDINADOR DE SELECCION Y FORMACION">COORDINADOR DE SELECCION Y FORMACION</option>
+                    <option value="COORDINADOR DE SISTEMA OBLIGATORIO DE GARANTIA DE CALIDAD">COORDINADOR DE SISTEMA OBLIGATORIO DE GARANTIA DE CALIDAD</option>
+                    <option value="COORDINADOR DE TESORERIA">COORDINADOR DE TESORERIA</option>
+                    <option value="COORDINADOR GESTION CLINICA">COORDINADOR GESTION CLINICA</option>
+                    <option value="COORDINADOR GESTION DE CITAS">COORDINADOR GESTION DE CITAS</option>
+                    <option value="COORDINADOR OPERATIVO LABORATORIO DE SUEÑO">COORDINADOR OPERATIVO LABORATORIO DE SUEÑO</option>
+                    <option value="COORDINADOR SENIOR FINANCIERO">COORDINADOR SENIOR FINANCIERO</option>
+                    <option value="COORDINADOR DE SISTEMAS DE INFORMACIÓN Y APLICACIONES">COORDINADOR DE SISTEMAS DE INFORMACIÓN Y APLICACIONES</option>
+                    <option value="COORDINADOR(A) DE COMUNICACIONES Y MARKETING">COORDINADOR(A) DE COMUNICACIONES Y MARKETING</option>
+                    <option value="COORDINADORA DE COMPENSACION Y CONTRATACION">COORDINADORA DE COMPENSACION Y CONTRATACION</option>
+                    <option value="CREADOR DE EXPERIENCIA">CREADOR DE EXPERIENCIA</option>
+                    <option value="DIRECCION COMERCIAL">DIRECCION COMERCIAL</option>
+                    <option value="DIRECCION DE ACCESO Y OPERACIONES">DIRECCION DE ACCESO Y OPERACIONES</option>
+                    <option value="DIRECCION DE GESTION HUMANA">DIRECCION DE GESTION HUMANA</option>
+                    <option value="DIRECCION UNIDAD MODELO INTEGRAL DE GESTION PATOLOGIAS RESPIRATORIAS">DIRECCION UNIDAD MODELO INTEGRAL DE GESTION PATOLOGIAS RESPIRATORIAS</option>
+                    <option value="DIRECTOR DESARROLLO DE NEGOCIOS">DIRECTOR DESARROLLO DE NEGOCIOS</option>
+                    <option value="DIRECTOR UNIDAD DE NEGOCIO MODELOS INTEGRALES DE GESTION EN SALUD">DIRECTOR UNIDAD DE NEGOCIO MODELOS INTEGRALES DE GESTION EN SALUD</option>
+                    <option value="DIRECTORA DE CALIDAD Y PROCESOS">DIRECTORA DE CALIDAD Y PROCESOS</option>
+                    <option value="DIRECTORA DE INNOVACION">DIRECTORA DE INNOVACION</option>
+                    <option value="DIRECTORA FINANCIERA">DIRECTORA FINANCIERA</option>
+                    <option value="ENFERMERA JEFE CONSULTA ASISTIDA">ENFERMERA JEFE CONSULTA ASISTIDA</option>
+                    <option value="ENFERMERA JEFE CUENTA ALTO COSTO">ENFERMERA JEFE CUENTA ALTO COSTO</option>
+                    <option value="ENFERMERA JEFE DOMICILIARIA">ENFERMERA JEFE DOMICILIARIA</option>
+                    <option value="ENFERMERA JEFE LÍDER">ENFERMERA JEFE LÍDER</option>
+                    <option value="ENFERMERA JEFE LIDER DE CONSULTA ASISTIDA">ENFERMERA JEFE LIDER DE CONSULTA ASISTIDA</option>
+                    <option value="GENERALISTA DE GESTIÓN HUMANA">GENERALISTA DE GESTIÓN HUMANA</option>
+                    <option value="GERENCIA GENERAL">GERENCIA GENERAL</option>
+                    <option value="GESTOR MEDICO">GESTOR MEDICO</option>
+                    <option value="GESTOR MEDICO JUNIOR">GESTOR MEDICO JUNIOR</option>
+                    <option value="INGENIERO BIOMEDICO">INGENIERO BIOMEDICO</option>
+                    <option value="INGENIERO DE SOPORTE">INGENIERO DE SOPORTE</option>
+                    <option value="INGENIERO DE SOPORTE JUNIOR">INGENIERO DE SOPORTE JUNIOR</option>
+                    <option value="LIDER BIOMEDICO">LIDER BIOMEDICO</option>
+                    <option value="LIDER DE ADMISIONES">LIDER DE ADMISIONES</option>
+                    <option value="LIDER DE CARTERA Y CUENTAS MEDICAS">LIDER DE CARTERA Y CUENTAS MEDICAS</option>
+                    <option value="LIDER DE CONTRATACION">LIDER DE CONTRATACION</option>
+                    <option value="LIDER DE ESTANDARIZACION DE PROCESOS">LIDER DE ESTANDARIZACION DE PROCESOS</option>
+                    <option value="LIDER DE EXPERIENCIA AL USUARIO">LIDER DE EXPERIENCIA AL USUARIO</option>
+                    <option value="LIDER DE FACTURACION">LIDER DE FACTURACION</option>
+                    <option value="LÍDER DE GESTIÓN AMBIENTAL">LÍDER DE GESTIÓN AMBIENTAL</option>
+                    <option value="LIDER DE GESTION CLINICA">LIDER DE GESTION CLINICA</option>
+                    <option value="LIDER DE HEPATITIS E IMÁGENES DIAGNOSTICAS">LIDER DE HEPATITIS E IMÁGENES DIAGNOSTICAS</option>
+                    <option value="LIDER DE HONORARIOS">LIDER DE HONORARIOS</option>
+                    <option value="LIDER DE INFRAESTRUCTURA TI">LIDER DE INFRAESTRUCTURA TI</option>
+                    <option value="LIDER DE INVESTIGACION">LIDER DE INVESTIGACION</option>
+                    <option value="LÍDER DE MEJORAMIENTO CONTINUO">LÍDER DE MEJORAMIENTO CONTINUO</option>
+                    <option value="LIDER DE PROGRAMAS MEDICINA DEL SUEÑO">LIDER DE PROGRAMAS MEDICINA DEL SUEÑO</option>
+                    <option value="LIDER DE SELECCION">LIDER DE SELECCION</option>
+                    <option value="LIDER JUNIOR PROGRAMAS MEDICINA DEL SUEÑO">LIDER JUNIOR PROGRAMAS MEDICINA DEL SUEÑO</option>
+                    <option value="LÍDER SEGURIDAD Y SALUD EN EL TRABAJO">LÍDER SEGURIDAD Y SALUD EN EL TRABAJO</option>
+                    <option value="LIDER WORKFORCE">LIDER WORKFORCE</option>
+                    <option value="MEDICO GENERAL">MEDICO GENERAL</option>
+                    <option value="MONITOR DE SUEÑO LIDER">MONITOR DE SUEÑO LIDER</option>
+                    <option value="NUTRICIONISTA">NUTRICIONISTA</option>
+                    <option value="OPERARIO DE MANTENIMIENTO">OPERARIO DE MANTENIMIENTO</option>
+                    <option value="PROFESIONAL ASISTENTE DE GERENCIA">PROFESIONAL ASISTENTE DE GERENCIA</option>
+                    <option value="PROFESIONAL AUDIOVISUAL">PROFESIONAL AUDIOVISUAL</option>
+                    <option value="PROFESIONAL DE ENLACE DE PROGRAMAS DE ATENCION INTEGRAL">PROFESIONAL DE ENLACE DE PROGRAMAS DE ATENCION INTEGRAL</option>
+                    <option value="PROFESIONAL DE REQUERIMIENTOS Y PROYECTOS TI">PROFESIONAL DE REQUERIMIENTOS Y PROYECTOS TI</option>
+                    <option value="PROFESIONAL SENIOR BI">PROFESIONAL SENIOR BI</option>
+                    <option value="PSICÓLOGO CLINICO">PSICÓLOGO CLINICO</option>
+                    <option value="QUÍMICO FARMACÉUTICO">QUÍMICO FARMACÉUTICO</option>
+                    <option value="REGENTE DE FARMACIA">REGENTE DE FARMACIA</option>
+                    <option value="SUBDIRECCION DE GESTION HUMANA">SUBDIRECCION DE GESTION HUMANA</option>
+                    <option value="SUBDIRECCION DE PLANEACION">SUBDIRECCION DE PLANEACION</option>
+                    <option value="SUBDIRECCION JURIDICO Y DE CONTRATACION">SUBDIRECCION JURIDICO Y DE CONTRATACION</option>
+                    <option value="SUBDIRECCION SENIOR COMITÉ DE ETICA">SUBDIRECCION SENIOR COMITÉ DE ETICA</option>
+                    <option value="SUBDIRECCION SENIOR LOGISTICA Y COMPRAS">SUBDIRECCION SENIOR LOGISTICA Y COMPRAS</option>
+                    <option value="SUBDIRECTOR CONTABLE Y TRIBUTARIO">SUBDIRECTOR CONTABLE Y TRIBUTARIO</option>
+                    <option value="SUBDIRECTOR DE INTELIGENCIA DE NEGOCIOS">SUBDIRECTOR DE INTELIGENCIA DE NEGOCIOS</option>
+                    <option value="SUBDIRECTOR DE SERVICIOS FARMACEUTICOS">SUBDIRECTOR DE SERVICIOS FARMACEUTICOS</option>
+                    <option value="SUBDIRECTOR SENIOR DE GESTION CLINICA">SUBDIRECTOR SENIOR DE GESTION CLINICA</option>
+                    <option value="SUBDIRECTOR SENIOR DE SERVICIOS TECNOLOGICOS E INFRAESTRUCTURA">SUBDIRECTOR SENIOR DE SERVICIOS TECNOLOGICOS E INFRAESTRUCTURA</option>
+                    <option value="SUBDIRECTORA DE TRANSFORMACION DIGITAL Y PROYECTOS TI">SUBDIRECTORA DE TRANSFORMACION DIGITAL Y PROYECTOS TI</option>
+                    <option value="SUPERVISOR ADMINISTRATIVO">SUPERVISOR ADMINISTRATIVO</option>
+                    <option value="SUPERVISOR GESTOR DE PROGRAMAS INTEGRALES">SUPERVISOR GESTOR DE PROGRAMAS INTEGRALES</option>
+                    <option value="SUPERVISOR(A) SENIOR GESTION DE CITAS">SUPERVISOR(A) SENIOR GESTION DE CITAS</option>
+                    <option value="SUPERVISORA DE APLICACIONES TERAPÉUTICAS">SUPERVISORA DE APLICACIONES TERAPÉUTICAS</option>
+                    <option value="TECNICO BIOMEDICO">TECNICO BIOMEDICO</option>
+                    <option value="TÉCNICO DE DENSITOMETRÍA JUNIOR">TÉCNICO DE DENSITOMETRÍA JUNIOR</option>
+                    <option value="TÉCNICO DE DENSITOMETRÍA SENIOR">TÉCNICO DE DENSITOMETRÍA SENIOR</option>
+                    <option value="TÉCNICO DE SOPORTE NIVEL I">TÉCNICO DE SOPORTE NIVEL I</option>
+                    <option value="TECNICO DE SUEÑO">TECNICO DE SUEÑO</option>
+                    <option value="TECNICO DE SUEÑO LIDER">TECNICO DE SUEÑO LIDER</option>
+                    <option value="TECNICO DE SUEÑO SUPERNUMERARIO">TECNICO DE SUEÑO SUPERNUMERARIO</option>
+                    <option value="TECNOLOGO BIOMEDICO">TECNOLOGO BIOMEDICO</option>
+                    <option value="TERAPEUTA FISICO">TERAPEUTA FISICO</option>
+                    <option value="TERAPEUTA RESPIRATORIO">TERAPEUTA RESPIRATORIO</option>
+                    <option value="TRABAJADORA SOCIAL">TRABAJADORA SOCIAL</option>
+                    <option value="OTRO">OTRO</option>
+                </select>
+
+                <div id="otro-cargo-contenedor" style="margin-top:10px; {% if not errores.otro_cargo and cargo != 'OTRO' %}display:none;{% endif %}">
+                    {% if errores.otro_cargo %}
+                        <div class="text-danger mt-1">{{ errores.otro_cargo }}</div>
+                    {% endif %}
+                    <label for="otro_cargo">Especifique su cargo:</label>
+                    <input type="text" id="otro_cargo" name="otro_cargo" class="form-control" value="{{ otro_cargo|default:'' }}">
+                </div>
+
+            </div>
+
+            {% if errores.sede %}
+                <div class="text-danger mt-1">{{ errores.sede }}</div>
+            {% endif %}
+            <div id="datos-usuario" class="mb-4">
+                <label for="sede-usuario" class="form-label fw-semibold">Sede</label>
+                <select id="sede" name="sede" required class="form-select">
+                    <option value="" disabled selected>Seleccione sede</option>
+                    <option value="ADMINISTRATIVA">ADMINISTRATIVA</option>
+                    <option value="AMERICAS">AMERICAS</option>
+                    <option value="ARMENIA">ARMENIA</option>
+                    <option value="CALI">CALI</option>
+                    <option value="CHIA">CHIA</option>
+                    <option value="CHICO">CHICO</option>
+                    <option value="MANIZALES">MANIZALES</option>
+                    <option value="PEREIRA">PEREIRA</option>
+                    <option value="PONTEVEDRA">PONTEVEDRA</option>
+                    <option value="TUNJA">TUNJA</option>
+                </select>
+            </div>
+
+            {% if errores.unidad_negocio %}
+                <div class="text-danger mt-1">{{ errores.unidad_negocio }}</div>
+            {% endif %}
+            <div id="datos-paciente" class="mb-4">
+                <label for="unidad-negocio-usuario" class="form-label fw-semibold">Unidad de Negocio</label>
+                <select id="unidad_negocio" name="unidad_negocio" required class="form-select">
+                    <option value="" disabled selected>Seleccione Unidad de Negocio</option>
+                    <option value="PROCESOS TRANSVERSALES GASTO ADMINISTRATIVO">PROCESOS TRANSVERSALES GASTO ADMINISTRATIVO</option>
+                    <option value="PROCESOS TRANSVERSALES COSTO">PROCESOS TRANSVERSALES COSTO</option>
+                    <option value="MODELOS INTEGRALES DE GESTION DE SALUD">MODELOS INTEGRALES DE GESTION DE SALUD</option>
+                    <option value="RESPIRATORIA">RESPIRATORIA</option>
+                    <option value="PROCESOS TRANSVERSALES GASTO DE VENTAS">PROCESOS TRANSVERSALES GASTO DE VENTAS</option>
+                    <option value="COMITE DE ETICA">COMITE DE ETICA</option>
+                </select>
+            </div>
+
+            {% if errores.proceso %}
+                <div class="text-danger mt-1">{{ errores.proceso }}</div>
+            {% endif %}
+            <div id="datos-paciente" class="mb-4">
+                <label for="proceso-usuario" class="form-label fw-semibold">Proceso</label>
+                <select id="proceso" name="proceso" required class="form-select">
+                    <option value="" disabled selected>Seleccione Proceso</option>
+                    <option value="TECNOLOGIA DE LA INFORMACIÓN Y TELECOMUNICACIONES">TECNOLOGIA DE LA INFORMACIÓN Y TELECOMUNICACIONES</option>
+                    <option value="ADMISION Y REGISTRO">ADMISION Y REGISTRO</option>
+                    <option value="IMAGENES DIAGNOSTICAS">IMAGENES DIAGNOSTICAS</option>
+                    <option value="GESTION CONTABLE Y FINANCIERA">GESTION CONTABLE Y FINANCIERA</option>
+                    <option value="APLICACIONES TERAPEUTICAS">APLICACIONES TERAPEUTICAS</option>
+                    <option value="GESTION DE CITAS">GESTION DE CITAS</option>
+                    <option value="MEDICINA DE SUEÑO PI">MEDICINA DE SUEÑO PI</option>
+                    <option value="GESTION DE ADMINISTRACION DE SEDE">GESTION DE ADMINISTRACION DE SEDE</option>
+                    <option value="SERVICIO FARMACEUTICO">SERVICIO FARMACEUTICO</option>
+                    <option value="MEDICINA DE SUEÑO LABORATORIO">MEDICINA DE SUEÑO LABORATORIO</option>
+                    <option value="COMUNICACIONES Y MARKETING">COMUNICACIONES Y MARKETING</option>
+                    <option value="GESTION CLINICA">GESTION CLINICA</option>
+                    <option value="PROGRAMAS DE ATENCION INTEGRAL">PROGRAMAS DE ATENCION INTEGRAL</option>
+                    <option value="GESTION COMERCIAL">GESTION COMERCIAL</option>
+                    <option value="GESTION DE COMPRAS">GESTION DE COMPRAS</option>
+                    <option value="GESTION HUMANA Y CULTURA">GESTION HUMANA Y CULTURA</option>
+                    <option value="INGENIERIA BIOMEDICA">INGENIERIA BIOMEDICA</option>
+                    <option value="GERENCIA">GERENCIA</option>
+                    <option value="GESTION DE LA CALIDAD Y PROCESOS">GESTION DE LA CALIDAD Y PROCESOS</option>
+                    <option value="CUOTA SENA ELECTIVA">CUOTA SENA ELECTIVA</option>
+                    <option value="ALERGIAS E INMUNOLOGIA CLINICA">ALERGIAS E INMUNOLOGIA CLINICA</option>
+                    <option value="GESTION DE ATENCION AL USUARIO">GESTION DE ATENCION AL USUARIO</option>
+                    <option value="GESTION JURIDICA CORPORATIVA">GESTION JURIDICA CORPORATIVA</option>
+                    <option value="PLANEACION">PLANEACION</option>
+                    <option value="COMITE DE ETICA">COMITE DE ETICA</option>
+                </select>
+            </div>
+
+            <div class="form-check form-check-inline m-0 d-block mt-3">
+                <input class="form-check-input opcion-radio" type="radio" name="acepto_consentimiento" value="si" id="acepto_consentimiento" required>
+                <label class="ver-consentimiento form-check-label small" for="acepto_consentimiento" style="cursor: pointer;">
+                    Acepto Consentimiento
+                </label>
+            </div>
+
+            <button type="submit" class="button-AdminBF mt-4 w-100" id="btnSiguiente" disabled>Siguiente</button>
+
+        </form>
+
+    <!-- Modal del consentimiento -->
+        <div class="modal fade" id="consentimientoModal" tabindex="-1" aria-labelledby="consentimientoModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header text-white" style="background-color: rgba(0, 102, 154, 1);">
+                        <h5 class="modal-title">CONSENTIMIENTO/ DESISTIMIENTO INFORMADO ENCUESTA DE CLIMA LABORAL</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    
+                    <div class="modal-body seg_fact-body">
+                        <div class="mb-3 p-3 border rounded shadow-sm bg-light">
+                            <div class="row mb-2">
+                                <div class="col-12">
+                                    <p><strong>La presente encuesta tiene como finalidad identificar fortalezas y oportunidades de mejora en el clima laboral, con el propósito de diseñar, implementar y dar seguimiento a estrategias orientadas al bienestar de los colaboradores y al fortalecimiento de la cultura organizacional en RIESGO DE FRACTURA S.A. – CAYRE IPS.</strong></p>
+                                    <p><strong>Otorgo mi autorización previa, expresa e informada para que la empresa reciba, almacene y trate mis datos personales relacionados con la presente encuesta de clima laboral.</strong></p>
+                                    <p><strong>Declaro que he sido informado(a) que:</strong></p>
+                                    <ol>
+                                        <li><strong>La información personal será utilizada exclusivamente como insumo para la identificación de percepciones sobre el clima laboral, así como para el diseño, implementación y seguimiento de estrategias de mejoramiento del ambiente de trabajo, en el marco de los procesos de gestión humana y cultura organizacional de la empresa.</strong></li>
+                                        <li><strong>El tratamiento de mis datos se realizará conforme a lo dispuesto en la Ley 1581 de 2012, su Decreto Reglamentario 1377 de 2013 y demás normas aplicables en materia de protección de datos personales.</strong></li>
+                                        <li><strong>Mis datos serán tratados con estricta confidencialidad y no se compartirán con terceros, salvo requerimiento legal.</strong></li>
+                                        <li><strong>Tengo derecho a acceder, actualizar, rectificar y solicitar la supresión de mis datos personales conforme a la normativa vigente, mediante comunicación dirigida al área de Gestión Humana de RIESGO DE FRACTURA S.A. – CAYRE IPS.</strong></li>
+                                    </ol>
+                                    <p><strong>Para constancia, doy mi consentimiento informado y procedo a diligenciar la encuesta.</strong></p>
+                                </div>
+                            </div>
+                            
+                            <!-- Checkbox de aceptación dentro del modal -->
+                            <div class="form-check mt-3">
+                                <input class="form-check-input" type="checkbox" id="aceptoConsentimientoModal">
+                                <label class="form-check-label" for="aceptoConsentimientoModal">
+                                    Acepto el consentimiento informado
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn button-AdminBF" id="btnAceptarConsentimiento" disabled onclick="aceptarConsentimiento()">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 
+</div> 
+
+
+
+<script>
+// Función para mostrar/ocultar campo "Otro cargo"
+function mostrarOtroCargo() {
+    let select = document.getElementById("cargo");
+    let otroDiv = document.getElementById("otro-cargo-contenedor");
+    if (select.value === "OTRO") {
+        otroDiv.style.display = "block";
+    } else {
+        otroDiv.style.display = "none";
+    }
+}
+
+// Función para abrir el modal cuando se hace clic en "Acepto Consentimiento"
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM cargado - inicializando eventos de consentimiento');
+    
+    // Manejar el clic en el label "Acepto Consentimiento"
+    const consentimientoLabels = document.querySelectorAll('.ver-consentimiento');
+    
+    consentimientoLabels.forEach(label => {
+        label.addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('Clic en consentimiento detectado');
+            
+            // Mostrar el modal usando Bootstrap
+            const modalElement = document.getElementById('consentimientoModal');
+            if (modalElement) {
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+            } else {
+                console.error('Modal no encontrado');
+            }
+        });
+    });
+
+        // Manejar el clic en el radio button para también abrir el modal
+    const radioConsentimiento = document.getElementById('acepto_consentimiento');
+    if (radioConsentimiento) {
+        radioConsentimiento.addEventListener('click', function(e) {
+            e.preventDefault(); // Evita que se marque antes de mostrar el modal
+            console.log('Clic en radio de consentimiento');
+
+            const modalElement = document.getElementById('consentimientoModal');
+            if (modalElement) {
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+            } else {
+                console.error('Modal no encontrado');
+            }
+        });
+    }
+    
+    // Habilitar/deshabilitar botón de aceptar en el modal
+    const checkboxModal = document.getElementById('aceptoConsentimientoModal');
+    const btnAceptarModal = document.getElementById('btnAceptarConsentimiento');
+    
+    if (checkboxModal && btnAceptarModal) {
+        checkboxModal.addEventListener('change', function() {
+            btnAceptarModal.disabled = !this.checked;
+            console.log('Checkbox modal cambiado:', this.checked);
+        });
+    } else {
+        console.error('Elementos del modal no encontrados');
+    }
+    
+    // Validar formulario en tiempo real
+    validarFormulario();
+    
+    // Agregar event listeners a los campos del formulario
+    const camposFormulario = document.querySelectorAll('input, select');
+    camposFormulario.forEach(campo => {
+        campo.addEventListener('change', validarFormulario);
+        campo.addEventListener('keyup', validarFormulario);
+    });
+});
+
+// Función para cuando se acepta en el modal
+function aceptarConsentimiento() {
+    console.log('Aceptar consentimiento clickeado');
+    
+    // Cerrar el modal
+    const modalElement = document.getElementById('consentimientoModal');
+    if (modalElement) {
+        const modal = bootstrap.Modal.getInstance(modalElement);
+        if (modal) {
+            modal.hide();
+        }
+    }
+    
+    // Marcar el radio button original como seleccionado
+    const radioConsentimiento = document.getElementById('acepto_consentimiento');
+    if (radioConsentimiento) {
+        radioConsentimiento.checked = true;
+        console.log('Radio button de consentimiento marcado');
+    }
+    
+    // Validar el formulario completo
+    validarFormulario();
+}
+
+// Función para validar todo el formulario
+function validarFormulario() {
+    const botonSiguiente = document.getElementById('btnSiguiente');
+    
+    // Verificar campos obligatorios
+    const tipoDocumento = document.querySelector('select[name="tipo_documento"]');
+    const numeroDocumento = document.querySelector('input[name="numero_documento"]');
+    const nombreCompleto = document.querySelector('input[name="nombre_completo"]');
+    const cargo = document.querySelector('select[name="cargo"]');
+    const sede = document.querySelector('select[name="sede"]');
+    const unidadNegocio = document.querySelector('select[name="unidad_negocio"]');
+    const proceso = document.querySelector('select[name="proceso"]');
+    const consentimiento = document.getElementById('acepto_consentimiento');
+    
+    // Si el cargo es "OTRO", validar el campo otro_cargo
+    let otroCargoValido = true;
+    if (cargo && cargo.value === "OTRO") {
+        const otroCargo = document.querySelector('input[name="otro_cargo"]');
+        otroCargoValido = otroCargo && otroCargo.value.trim() !== '';
+    }
+    
+    // Verificar si todos los campos obligatorios están llenos
+    const formularioValido = 
+        tipoDocumento && tipoDocumento.value !== '' &&
+        numeroDocumento && numeroDocumento.value.trim() !== '' &&
+        nombreCompleto && nombreCompleto.value.trim() !== '' &&
+        cargo && cargo.value !== '' &&
+        sede && sede.value !== '' &&
+        unidadNegocio && unidadNegocio.value !== '' &&
+        proceso && proceso.value !== '' &&
+        otroCargoValido &&
+        consentimiento && consentimiento.checked;
+    
+    // Habilitar o deshabilitar el botón
+    if (botonSiguiente) {
+        botonSiguiente.disabled = !formularioValido;
+        console.log('Botón siguiente:', formularioValido ? 'HABILITADO' : 'DESHABILITADO');
+    }
+}
+
+// Inicializar la validación al cargar la página
+document.addEventListener('DOMContentLoaded', function() {
+    const botonSiguiente = document.getElementById('btnSiguiente');
+    if (botonSiguiente) {
+        botonSiguiente.disabled = true;
+    }
+    
+    // Inicializar campo "Otro cargo"
+    mostrarOtroCargo();
+});
+
+</script>
+
+{% endblock %}

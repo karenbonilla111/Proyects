@@ -1,0 +1,243 @@
+.main-layout {  
+    height: 85vh;
+    overflow-y: auto;
+    display: flex;
+    gap: 20px;
+    padding: 10px;
+}
+
+h2 {
+    color: rgba(0, 102, 154, 1);
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.button-AdminBF {
+        background: rgba(0, 102, 154);;
+        min-height: 38px;
+        border: 2px solid transparent;
+        color: #ffffff;
+        cursor: pointer;
+        font-family: 'Noto Sans', sans-serif;
+        font-size: 14px;
+        text-align: center;
+        text-transform: uppercase;
+        width: 30%;
+        margin-top: 10px;
+        transition: all 0.3s ease; 
+        border-radius: 8px;
+        display: inline-block; /* importante para que <a> respete altura/ancho */
+        line-height: 25px; /* alinea verticalmente el texto */
+        text-decoration: none; /* quita subrayado */
+    }
+
+.button-AdminBF:hover {
+        background: #ffffff;
+        color: rgba(0, 102, 154);;
+        border: 2px solid rgba(0, 102, 154);
+        text-decoration: none;
+    }
+
+    .button-Enviar {
+        background: rgba(0, 102, 154);;
+        min-height: 38px;
+        border: 2px solid transparent;
+        color: #ffffff; 
+        cursor: pointer;
+        font-family: 'Noto Sans', sans-serif;
+        font-size: 14px;
+        text-align: center;
+        text-transform: uppercase;
+        width: 25%;
+        margin-top: 10px;
+        transition: all 0.3s ease; 
+        border-radius: 8px;
+        display: inline-block; /* importante para que <a> respete altura/ancho */
+        line-height: 25px; /* alinea verticalmente el texto */
+        text-decoration: none; /* quita subrayado */
+    }
+
+.button-Enviar:hover {
+        background: #ffffff;
+        color: rgba(0, 102, 154);;
+        border: 2px solid rgba(0, 102, 154);
+        text-decoration: none;
+    }
+
+.button-Enviar:disabled {
+        background: #6c757d;
+        color: #ffffff;
+        cursor: not-allowed;
+        opacity: 0.6;
+        transform: none;
+        box-shadow: none;
+    }
+    
+    .button-Enviar:disabled:hover {
+        background: #6c757d;
+        color: #ffffff;
+        border: 2px solid transparent;
+        transform: none;
+        box-shadow: none;
+    }
+
+
+.button-AdminR {
+        background: #7DB5D1;
+        height: 38px;
+        border: 2px solid transparent;
+        color: #ffffff;
+        cursor: pointer;
+        font-family: 'Noto Sans', sans-serif;
+        font-size: 14px;
+        text-align: center;
+        text-transform: uppercase;
+        width: 30%;
+        margin-top: 10px;
+        transition: all 0.3s ease; 
+        border-radius: 8px;
+        display: inline-block; /* importante para que <a> respete altura/ancho */
+        line-height: 25px; /* alinea verticalmente el texto */
+        text-decoration: none; /* quita subrayado */
+    }
+
+.button-AdminR:hover {
+        background: #ffffff;
+        color: #7DB5D1;
+        border: 2px solid  #7DB5D1;
+        text-decoration: none;
+    }
+
+/* Estilos para la tabla de preguntas */
+    .table-container {
+        border: 1px solid #dee2e6;
+        border-top: none;
+    }
+    
+    .pregunta-row {
+        transition: all 0.3s ease;
+    }
+    
+    .pregunta-row:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .pregunta-row.answered {
+        background-color: #e8f5e9;
+    }
+    
+    .pregunta-row.unanswered {
+        background-color: #fff3cd;
+        /* animation: pulse-unanswered 2s infinite; */
+    }
+    
+    .pregunta-row.hidden {
+        display: none;
+    }
+    
+    .opcion-cell {
+        transition: background-color 0.2s;
+        border-left: 1px solid #dee2e6;
+    }
+    
+    .opcion-cell:hover {
+        background-color: #e3f2fd;
+    }
+    
+    .form-check-input:checked {
+        transform: scale(1.2);
+    }
+    
+    .progress-container {
+        z-index: 1030;
+    }
+    
+    .sticky-column {
+        box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    }
+    
+    .table thead th {
+        border-bottom: 2px solid #dee2e6;
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        background-color: #f8f9fa;
+    }
+    
+    .badge {
+        font-size: 0.75em;
+    }
+    
+    /* Estilos para el header fijo de categoría y dimensión */
+    .sticky-header-content {
+        padding: 8px 4px;
+        font-weight: bold;
+    }
+    
+    /* Asegurar que las celdas fijas tengan el mismo estilo */
+    .sticky-column {
+        vertical-align: middle;
+    }
+    
+    /* Scroll personalizado */
+    .table-container::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    
+    .table-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+    
+    .table-container::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 4px;
+    }
+    
+    .table-container::-webkit-scrollbar-thumb:hover {
+        background: #a8a8a8;
+    }
+    
+    /* Animación para preguntas no respondidas */
+    @keyframes pulse-unanswered {
+        0% { background-color: #fff3cd; }
+        50% { background-color: #ffeaa7; }
+        100% { background-color: #fff3cd; }
+    }
+    
+    .error-message {
+        color: #dc3545;
+        font-size: 0.875em;
+        margin-top: 5px;
+    }
+
+/* ESTILOS PARA BOTONES EN LA TABLA DE PREGUNTAS */
+.button-ENCMNR {
+    background: #8BC53F;
+    min-height: 38px;
+    border: 2px solid transparent;
+    color: #ffffff;
+    cursor: pointer;
+    font-family: 'Noto Sans', sans-serif;
+    font-size: 14px;
+    text-align: center;
+    text-transform: uppercase;
+    width: 110%;
+    margin-top: 10px;
+    transition: all 0.3s ease; 
+    border-radius: 8px;
+    display: inline-block; /* importante para que <a> respete altura/ancho */
+    line-height: 25px; /* alinea verticalmente el texto */
+    text-decoration: none; /* quita subrayado */
+}
+
+.button-ENCMNR:hover {
+    background: #ffffff;
+    color: #8BC53F;
+    border: 2px solid  #8BC53F;
+    text-decoration: none;
+}
+
+.fondo_categoria {
+    background-color: #7DB5D1;
+}
